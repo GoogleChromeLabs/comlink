@@ -1,4 +1,4 @@
-FROM selenium/node-chrome:latest@sha256:31be7ba7ebe6db9f9b266c10fc5f6fce7568791a6ade91b6b6d20a29a988ef5b
+FROM selenium/node-chrome:latest@sha256:5caf43cd72b04ac56e468dec773fdcee54915f34ca3462908dcef15d1c509066
 
 USER root
 
