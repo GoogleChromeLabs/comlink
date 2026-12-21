@@ -213,6 +213,50 @@ describe("Comlink in the same realm", function () {
     expect(await instance.method()).to.equal(4);
   });
 
+  it("calls a nested method on the object that provided it", async function () {
+    const thing = Comlink.wrap(this.port1);
+    let reads = 0;
+    Comlink.expose(
+      {
+        get child() {
+          reads++;
+          const child = {
+            hasExpectedReceiver() {
+              return this === child;
+            },
+          };
+          return child;
+        },
+      },
+      this.port2
+    );
+
+    expect(await thing.child.hasExpectedReceiver()).to.equal(true);
+    expect(reads).to.equal(1);
+  });
+
+  it("can set a property without invoking its getter", async function () {
+    const thing = Comlink.wrap(this.port1);
+    let reads = 0;
+    let stored;
+    Comlink.expose(
+      {
+        get value() {
+          reads++;
+          return stored;
+        },
+        set value(value) {
+          stored = value;
+        },
+      },
+      this.port2
+    );
+
+    thing.value = 4;
+    expect(await thing.value).to.equal(4);
+    expect(reads).to.equal(1);
+  });
+
   it("can work with class instance properties", async function () {
     const thing = Comlink.wrap(this.port1);
     Comlink.expose(SampleClass, this.port2);
